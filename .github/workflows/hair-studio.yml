@@ -10,6 +10,9 @@ on:
       - 'style-design.js'
       - 'booking.html'
       - 'tests/hair-studio.mjs'
+      - 'tests/service-galleries.mjs'
+      - '*.html'
+      - 'catalog.js'
       - '.github/workflows/hair-studio.yml'
   workflow_dispatch:
 permissions:
@@ -36,6 +39,7 @@ jobs:
           node --check hair-studio.js
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/april-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/lookbook.html >/dev/null && break; sleep 1; done
+          node tests/service-galleries.mjs
           node tests/hair-studio.mjs
       - name: Upload visual evidence
         if: always()
