@@ -4,14 +4,18 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const out='test-results/hair-studio';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const report=[];const base='http://127.0.0.1:8765/';
-const cases=[['braids',3],['wigs',2],['manicure',2],['pedicure',2],['lashes',2],['spa',2]];
+const cases=[['braids',5],['wigs',4],['manicure',4],['pedicure',4],['lashes',4],['spa',4]];
 for(const device of [{width:1280,height:900},{width:390,height:844}]){
 const page=await browser.newPage({viewport:device,reducedMotion:'reduce'});
 for(const [name,count] of cases){
 await page.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
 const rotor=page.locator('#rotor');assert.equal(await rotor.locator('.panel').count(),count,name+' distinct panels');
 assert.equal(await page.locator('.service-gallery').count(),0,'Duplicate flat gallery');
-const before=await rotor.evaluate(el=>el.style.transform);await page.locator('#orbit-next').click();assert.notEqual(await rotor.evaluate(el=>el.style.transform),before,'No rotation');
+const before=await rotor.getAttribute('data-yaw');await page.locator('#orbit-next').click();assert.notEqual(await rotor.getAttribute('data-yaw'),before,'No horizontal rotation');
+const vertical=await rotor.getAttribute('data-pitch');await page.locator('#orbit-up').click();assert.notEqual(await rotor.getAttribute('data-pitch'),vertical,'No vertical rotation');
+await page.locator('#orbit-reset').click();
+for(let i=0;i<count;i++){const chosen=page.locator('#photo-list button').nth(i);await chosen.click();await page.locator('#photo-dialog').waitFor({state:'visible'});assert.equal(await page.locator('#rotor .panel').nth(i).getAttribute('aria-hidden'),'false','Selected photo not visible');await page.locator('#photo-close').click()}
+await page.locator('#orbit-reset').click();
 await page.locator('#orbit-stage').screenshot({path:out+'/service-'+name+'-'+device.width+'.png'});
 await page.locator('#photo-list button').first().click();await page.locator('#photo-dialog').waitFor({state:'visible'});assert.ok((await page.locator('#photo-title').innerText()).length>0);
 await page.locator('#photo-book').click();await page.locator('#photo-dialog').waitFor({state:'hidden'});const selected=await page.locator('#service-treatment').inputValue();const href=await page.locator('#service-book-link').getAttribute('href');assert.equal(href,'booking.html?service='+encodeURIComponent(selected));
