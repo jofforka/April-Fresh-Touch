@@ -1,7 +1,7 @@
 name: Prepare same-origin studio assets
 on:
   push:
-    branches: [compact-home-studio]
+    branches: [v16-luxury-continuous-motion]
     paths:
       - hair-renderer.mjs
       - scripts/prepare-studio.sh
@@ -9,11 +9,11 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vendor-studio-compact-home-studio
+  group: vendor-studio-v16-luxury-continuous-motion
   cancel-in-progress: true
 jobs:
   package:
-    if: github.repository == 'jofforka/April-Fresh-Touch' && github.ref == 'refs/heads/compact-home-studio'
+    if: github.repository == 'jofforka/April-Fresh-Touch' && github.ref == 'refs/heads/v16-luxury-continuous-motion'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -32,4 +32,4 @@ jobs:
           git add assets/studio
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Package verified same-origin 3D studio assets"
-          git push origin HEAD:refs/heads/compact-home-studio
+          git push origin HEAD:refs/heads/v16-luxury-continuous-motion
