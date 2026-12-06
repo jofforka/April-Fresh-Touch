@@ -1,0 +1,2 @@
+'use strict';
+(()=>{const start=document.getElementById('hair-start'),status=document.getElementById('hair-status');if(!start)return;let pending=false;start.addEventListener('click',async()=>{if(pending)return;pending=true;start.disabled=true;status.textContent='Loading the 3D engine and model…';try{const m=await import('./hair-renderer.mjs');await m.startStudio();}catch(error){console.error('3D studio',error);status.textContent='Could not load the live 3D studio. Check your connection or open the alternative reference below.';start.disabled=false;pending=false}})})();
