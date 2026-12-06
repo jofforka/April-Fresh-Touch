@@ -1,0 +1,46 @@
+name: 3D hair studio browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'hair-renderer.mjs'
+      - 'hair-studio.js'
+      - 'lookbook.html'
+      - 'pages.css'
+      - 'pages.js'
+      - 'style-design.js'
+      - 'booking.html'
+      - 'tests/hair-studio.mjs'
+      - '.github/workflows/hair-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hair-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Syntax and real browser tests
+        run: |
+          node --check hair-renderer.mjs
+          node --check hair-studio.js
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/april-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/lookbook.html >/dev/null && break; sleep 1; done
+          node tests/hair-studio.mjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hair-studio-visual-evidence
+          path: test-results/hair-studio/
+          retention-days: 7
