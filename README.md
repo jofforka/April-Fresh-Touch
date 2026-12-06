@@ -16,3 +16,6 @@ JS syntax, catalogue and spatial-layout unit checks passed. Browser and physical
 
 ## Custom asset integration
 Obtain a web-optimized textured GLB per hairstyle (or shared head + separately textured interchangeable hair meshes); check identity consistency, hairline, material/texture realism, all 360 degrees, model scale and mobile load performance. Replace the sample model URL with locally hosted approved assets; wire treatment changes to verified asset mapping only. Do not substitute a CSS-rotated image for a real model.
+
+## V7 — Multipage experience
+Home now uses the photo sculpture and a compact service directory, without loading model-viewer. My Lookbook contains photo filters, two-look comparison, local saved looks, and the compact 3D reference viewer with front/side/back presets and immediate auto-rotate start. Services has its own directory and six separate category pages. Appointments and contact have their own pages, with preselected service URLs and demo-only booking. All navigation uses relative routes for GitHub Pages. No new paid assets, no customer data. Existing source and photos remain; real hairstyle GLBs and salon-approved photos are still pending. Browser/device validation remains required.
