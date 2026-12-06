@@ -29,7 +29,11 @@ await page.locator('#service-book-link').click();await page.waitForURL('**/booki
 report.push({device:device.width,service:name,panels:count,booking:selected,status:'passed'});
 }
 await page.goto(base+'lookbook.html',{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#look-grid,#clear-compare,#photo-dialog').count(),0,'Legacy photo gallery still in Lookbook');assert.equal(await page.locator('#hair-stage,#design-form').count(),2);
-await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});await page.locator('#photo-list button').first().click();await page.locator('#photo-book').click();await page.waitForURL('**/braids.html?photo=updo#inspiration');await page.locator('#rotor .panel').first().waitFor();
+await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});assert.equal(await page.locator('#orbit-prev,#orbit-next,#orbit-play,#photo-list,#photo-dialog').count(),0,'Homepage must not display gallery controls');assert.equal(await page.locator('#home-rotor .home-photo').count(),12);
+await page.waitForFunction(()=>[...document.querySelectorAll('#home-rotor img,.tile-photo')].every(i=>i.complete&&i.naturalWidth>0),{},{timeout:60000});
+const still=await page.locator('#home-rotor').getAttribute('data-yaw');await page.waitForTimeout(300);assert.equal(await page.locator('#home-rotor').getAttribute('data-yaw'),still,'Reduced motion not respected');
+await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#motion').click();await page.locator('#home-orbit').scrollIntoViewIfNeeded();const start=await page.locator('#home-rotor').getAttribute('data-yaw');await page.waitForFunction(v=>document.querySelector('#home-rotor').dataset.yaw!==v,start,{timeout:10000});await page.screenshot({path:out+'/homepage-'+device.width+'.png',fullPage:true});
+assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Homepage overflow');await page.locator('.service-tile[href="braids.html"]').click();await page.waitForURL('**/braids.html');await page.locator('#rotor .panel').first().waitFor();
 await page.close();
 }
 await browser.close();await writeFile(out+'/service-gallery-report.json',JSON.stringify(report,null,2));console.log('Six service galleries, both viewports, navigation and appointment handoff passed');
