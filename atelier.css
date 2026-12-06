@@ -40,3 +40,5 @@ body{background:#151315;color:var(--cream)}
 .home-photo img,.free-orbit .panel img{object-fit:cover}
 @media(max-width:850px){.nav nav{gap:16px}.home-hero .actions{gap:8px}.service-tile{min-width:0}}
 @media(prefers-reduced-motion:reduce){.home-photo,.free-orbit .panel{will-change:auto}}
+
+.personal-preview{display:grid;gap:10px;border:1px solid #d7b99b40;border-radius:12px;padding:16px;margin:0 0 24px;min-width:0}.personal-preview legend{font:22px var(--display);padding:0 8px}.personal-preview input[type=file]{max-width:100%;font-size:13px}.personal-preview input[type=checkbox]{accent-color:#d7b99b}.personal-preview .fine{margin:0}
