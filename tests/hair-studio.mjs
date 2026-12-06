@@ -11,6 +11,7 @@ function diff(a,b){const x=PNG.sync.read(a),y=PNG.sync.read(b);assert.equal(x.wi
 async function snap(page,name){return page.locator('#hair-stage').screenshot({path:out+'/'+name+'.png',animations:'disabled',timeout:20000})}
 for(const device of [{name:'desktop',viewport:{width:1280,height:900},deviceScaleFactor:1},{name:'mobile',viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true}]){
  const {name,...settings}=device,context=await browser.newContext(settings),page=await context.newPage(),errors=[];
+ await page.route('https://raw.githubusercontent.com/**',r=>r.abort());await page.route('https://cdn.jsdelivr.net/npm/three@*/**',r=>r.abort());
  page.on('pageerror',e=>errors.push(e.message));
  try{
  await page.goto('http://127.0.0.1:8765/lookbook.html',{waitUntil:'domcontentloaded',timeout:30000});

@@ -6,6 +6,9 @@ on:
       - 'hair-studio.js'
       - 'lookbook.html'
       - 'pages.css'
+      - 'atelier.css'
+      - 'scripts/prepare-studio.sh'
+      - 'assets/studio/**'
       - 'pages.js'
       - 'style-design.js'
       - 'booking.html'
@@ -31,6 +34,7 @@ jobs:
           node-version: '22'
       - name: Install pinned browser test tools
         run: |
+          bash scripts/prepare-studio.sh
           npm install --no-save --no-package-lock playwright@1.51.1 pngjs@7.0.0
           npx playwright install --with-deps chromium
       - name: Syntax and real browser tests

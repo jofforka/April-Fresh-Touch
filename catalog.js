@@ -18,13 +18,14 @@ window.AprilCatalog={
       "id": "wigs",
       "category": "Hair",
       "name": "Wigs & installations",
-      "desc": "Explore installations, styling and wig maintenance.",
+      "desc": "Explore installations, styling, hair treatments and wig maintenance.",
       "items": [
         "Frontal installations",
         "Quick weaves",
         "Re-wigging",
         "Hair styling",
-        "Wig revamping"
+        "Wig revamping",
+        "Hair treatment"
       ]
     },
     {
