@@ -11,3 +11,6 @@ Four hairstyles with natural, brown, copper and burgundy preview colours, three 
 
 ## V4 — Beauty showroom
 Photorealistic generated braided portrait (320×400 WebP preview), full service categories from provided business overview, gallery with enlargement and navigation/rotation ready for multiple approved images, and expanded appointment preview. Only one generated photo is present; gallery rotation is disabled until multiple images are supplied. No claim that generated photos depict salon work. Upload owner-approved photographs under assets and add their records to portfolio.js. Replace hero-portrait.webp with the provided higher-resolution WebP when available. Wuse 2 is listed in the supplied screenshot; confirm locations before launch. JS syntax verified; browser and mobile acceptance outstanding.
+
+## V5 photographic orbit
+CSS 3D rotating photo gallery with drag, keyboard navigation, filter, enlargement, service selection and motion controls. Four entries: generated hero plus three externally hosted CC BY-SA 4.0 reference images, attributed to OA1101, Theknowhau and LizzyStev with links in the gallery. None represents salon work. Separate salon-work filter awaits owner-approved originals. Verify external image loads, likeness permissions, mobile browser and live deployment before commercial launch. Syntax checks passed; browser tests outstanding.
