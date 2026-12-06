@@ -25,7 +25,7 @@ const list=get('photo-list'),count=get('photo-count'),play=get('orbit-play'),pre
 let items=service?photos.filter(p=>service.items.includes(p.service)):photos.slice();
 if(service&&items.some(p=>p.kind==='salon'))items=items.filter(p=>p.kind==='salon');
 if(!service){const priority=['updo','afro-fringe','nails','feet','lash-finish','spa-mood'];items.sort((a,b)=>(priority.includes(a.id)?priority.indexOf(a.id):100)-(priority.includes(b.id)?priority.indexOf(b.id):100))}
-const rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),short=(a,b)=>((b-a+540)%360)-180;
+const rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),short=(a,b)=>(((b-a+180)%360+360)%360)-180;
 const poses=items.map((p,i)=>{const n=items.length;if(n===1)return {yaw:0,pitch:0};if(n<=5)return {yaw:i*360/n,pitch:i===0?0:(i%2?24:-24)};return {yaw:(i*137.508)%360,pitch:Math.asin(1-2*(i+.5)/n)/rad}});
 let yaw=0,pitch=0,index=0,spin=!globalPaused,visible=false,frame=0,drag=null,transition=null,nextAt=0,suppressUntil=0;
 const cards=[],selectors=[];
@@ -41,9 +41,9 @@ function draw(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
 function announce(){readout.textContent=items.length?(index+1)+' / '+items.length+' · '+items[index].title:'No photographs yet';selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))}
 function sync(){cancelAnimationFrame(frame);frame=0;play.setAttribute('aria-pressed',String(spin));play.textContent=spin?'Pause':'Spin';if(visible&&!document.hidden&&(spin||transition))frame=requestAnimationFrame(tick)}
 function stop(){spin=false;transition=null;sync()}
-function focus(i,manual=false){if(!items.length)return;if(manual)stop();index=(i+items.length)%items.length;const t=target(index);if(reduced.matches||globalPaused||!visible){yaw=t.yaw;pitch=t.pitch;transition=null;draw()}else{transition={start:performance.now(),yaw,pitch,dy:short(yaw,t.yaw),dp:t.pitch-pitch};}nextAt=performance.now()+3200;announce();sync()}
+function focus(i,manual=false){if(!items.length)return;if(manual)stop();index=(i+items.length)%items.length;const t=target(index);if(reduced.matches||globalPaused||!visible||manual){yaw=t.yaw;pitch=t.pitch;transition=null;draw()}else{transition={start:performance.now(),yaw,pitch,dy:short(yaw,t.yaw),dp:t.pitch-pitch};}nextAt=performance.now()+3200;announce();sync()}
 function tick(now){frame=0;if(!visible||document.hidden)return;if(transition){const f=clamp((now-transition.start)/600,0,1),ease=f*f*(3-2*f);yaw=transition.yaw+transition.dy*ease;pitch=transition.pitch+transition.dp*ease;draw();if(f>=1)transition=null}if(spin&&!globalPaused&&!drag&&!transition&&now>=nextAt){focus(index+1);return}if(transition||spin)frame=requestAnimationFrame(tick)}
-function tilt(delta){stop();pitch=clamp(pitch+delta,-89,89);draw()}
+function tilt(delta){stop();pitch=clamp(pitch+delta,-89,89);draw();nearest()}
 function nearest(){let best=0,z=-Infinity;for(let i=0;i<poses.length;i++){const q=project(poses[i]);if(q.z>z){best=i;z=q.z}}index=best;announce()}
 for(const [i,p] of items.entries()){const card=button('',()=>{if(performance.now()>suppressUntil){focus(i,true);openPhoto(p,card)}},'panel');card.tabIndex=-1;card.setAttribute('aria-label','Open '+p.title);card.append(photoImage(p),make('span','',p.title));cards.push(card);rotor.append(card);const selector=button('',()=>{focus(i,true);openPhoto(p,selector)},'photo-card orbit-selector');selector.setAttribute('aria-label','Open '+p.title);selector.append(photoImage(p),make('span','',p.title));selectors.push(selector);list.append(selector)}
 count.textContent=items.length+' unique images';get('orbit-empty').hidden=items.length>0;

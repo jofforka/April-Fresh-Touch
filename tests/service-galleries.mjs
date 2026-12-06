@@ -14,6 +14,7 @@ assert.equal(await page.locator('.service-gallery').count(),0,'Duplicate flat ga
 const before=await rotor.getAttribute('data-yaw');await page.locator('#orbit-next').click();assert.notEqual(await rotor.getAttribute('data-yaw'),before,'No horizontal rotation');
 const vertical=await rotor.getAttribute('data-pitch');await page.locator('#orbit-up').click();assert.notEqual(await rotor.getAttribute('data-pitch'),vertical,'No vertical rotation');
 await page.locator('#orbit-reset').click();
+await page.waitForFunction(()=>[...document.querySelectorAll('#photo-list img')].every(i=>i.complete&&i.naturalWidth>0),{},{timeout:60000});
 for(let i=0;i<count;i++){const chosen=page.locator('#photo-list button').nth(i);await chosen.click();await page.locator('#photo-dialog').waitFor({state:'visible'});assert.equal(await page.locator('#rotor .panel').nth(i).getAttribute('aria-hidden'),'false','Selected photo not visible');await page.locator('#photo-close').click()}
 await page.locator('#orbit-reset').click();
 await page.locator('#orbit-stage').screenshot({path:out+'/service-'+name+'-'+device.width+'.png'});
