@@ -1,16 +1,18 @@
-# April Fresh Touch — 360° hairstyle studio
+# April Fresh Touch — V6 immersive redesign
 
-Design proposal, no backend or external asset dependencies. The repository contains the tested standalone index.html with embedded CSS and JavaScript. Open it with a browser or serve it via GitHub Pages; no build step is required.
+This is a draft design proposal, not a client-ready release. The previous version is retained in Git history and as legacy-preview.html (with its original portfolio.js).
 
-Verified in Chromium at 1440×900 and 390×844: four distinct models, front/back presets, mouse drag, keyboard rotation, booking preview, reduced motion, no horizontal overflow or JS errors. Autospin and pause verified at desktop size. Actual iOS/Android hardware not tested.
+## Changes
+- Dark editorial luxury identity, full-height 3D hero, transparent viewer stage, six beauty service groups, appointment simulation.
+- True WebGL GLB camera controls via pinned Google model-viewer 4.4.0. The external Mint African Woman Head sample is a real 3D mesh (CC0), not a portrait transform. It is SHORT HAIR, not a finished salon-quality braided model. No hairstyle change is falsely shown; selected treatments feed booking only.
+- BDS-inspired spherical gimbal with three spatial rails and photo panels distributed at different elevations/azimuths. Four unique inspiration images, repeated decoratively; no salon-work attribution. Original photos pending. Drag/tap/keyboard/auto-spin, accessible flat photo list, filters and modal.
+- Visibility and reduced-motion handling, real model load/error state, no payments or customer data.
 
-Models are deliberately illustrative procedural geometry, not salon photos or photorealistic hair. Replace or supplement with licensed salon photos and consistent multi-angle captures before pitching a finished visual experience. Confirm business details, branding and service availability. No real appointment submission or payment.
+## Sources and blockers
+Model: https://mint.gg/free-3d-models/african-woman-head (CC0; AI-generated, 18,808 triangles, one combined mesh, three textures). CDN GLB and viewer script are remote, runtime loading not verified. Source reference image links/credits appear in the gallery. Prior portrait is low-resolution generated inspiration only; not actual salon work. Do not present the demo as owner-approved until the custom braided, knotless, French curl and weave GLBs and approved salon photos are available and reviewed.
 
-## V3 — custom look studio
-Four hairstyles with natural, brown, copper and burgundy preview colours, three length presets, zoom, reset, synchronized appointment preview and page-level motion pause. Model rendering is illustrative, not photorealistic. Code-level checks cover geometry, colour isolation, length transforms and finite projections for 192 combinations. Browser/device acceptance of V3 remains required.
+## Acceptance gate
+JS syntax, catalogue and spatial-layout unit checks passed. Browser and physical phone checks, actual rendering and visual review, asset loading, consent, licence verification for commercial photo use, performance and live deployment remain outstanding. Do not merge or present to the owner until reviewed. No spending authorized or incurred.
 
-## V4 — Beauty showroom
-Photorealistic generated braided portrait (320×400 WebP preview), full service categories from provided business overview, gallery with enlargement and navigation/rotation ready for multiple approved images, and expanded appointment preview. Only one generated photo is present; gallery rotation is disabled until multiple images are supplied. No claim that generated photos depict salon work. Upload owner-approved photographs under assets and add their records to portfolio.js. Replace hero-portrait.webp with the provided higher-resolution WebP when available. Wuse 2 is listed in the supplied screenshot; confirm locations before launch. JS syntax verified; browser and mobile acceptance outstanding.
-
-## V5 photographic orbit
-CSS 3D rotating photo gallery with drag, keyboard navigation, filter, enlargement, service selection and motion controls. Four entries: generated hero plus three externally hosted CC BY-SA 4.0 reference images, attributed to OA1101, Theknowhau and LizzyStev with links in the gallery. None represents salon work. Separate salon-work filter awaits owner-approved originals. Verify external image loads, likeness permissions, mobile browser and live deployment before commercial launch. Syntax checks passed; browser tests outstanding.
+## Custom asset integration
+Obtain a web-optimized textured GLB per hairstyle (or shared head + separately textured interchangeable hair meshes); check identity consistency, hairline, material/texture realism, all 360 degrees, model scale and mobile load performance. Replace the sample model URL with locally hosted approved assets; wire treatment changes to verified asset mapping only. Do not substitute a CSS-rotated image for a real model.
