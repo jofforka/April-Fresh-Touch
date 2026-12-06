@@ -1,0 +1,35 @@
+name: Prepare same-origin studio assets
+on:
+  push:
+    branches: [compact-home-studio]
+    paths:
+      - hair-renderer.mjs
+      - scripts/prepare-studio.sh
+      - .github/workflows/vendor-studio.yml
+permissions:
+  contents: write
+concurrency:
+  group: vendor-studio-compact-home-studio
+  cancel-in-progress: true
+jobs:
+  package:
+    if: github.repository == 'jofforka/April-Fresh-Touch' && github.ref == 'refs/heads/compact-home-studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and package pinned model and engine
+        run: bash scripts/prepare-studio.sh
+      - name: Commit generated assets to this release branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/studio
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Package verified same-origin 3D studio assets"
+          git push origin HEAD:refs/heads/compact-home-studio
