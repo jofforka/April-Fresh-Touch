@@ -31,12 +31,12 @@ if(get('home-orbit')){
  const stage=get('home-orbit'),rotor=get('home-rotor'),items=["updo","afro-fringe","nails","polished-feet","lash-finish","spa-mood","knotless-detail","wig-collection","gem-nail-art","floral-toes","lash-detail","hot-stone"].map(photoById).filter(Boolean);
  const poses=items.map((p,i)=>{if(i<6)return {yaw:i*60,pitch:0};return {yaw:((i-6)%3)*120+(i<9?30:90),pitch:i<9?48:-48}});
  const cards=items.map(p=>{const card=make('div','home-photo'),im=make('img');im.alt='';im.decoding='async';im.referrerPolicy='no-referrer';attachPhotoFallback(im,p);im.src=p.src;card.append(im);rotor.append(card);return card});
- const rad=Math.PI/180;let yaw=0,last=0,frame=0,visible=false;
+ const rad=Math.PI/180;let yaw=0,last=0,frame=0,visible=true;
  function draw(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const s=Math.min(w,h),radius=s*.32,tilt=(12*Math.sin(yaw*rad))*rad,angle=yaw*rad;const positions=poses.map((p,i)=>{const a=p.yaw*rad+angle,b=p.pitch*rad,x=Math.sin(a)*Math.cos(b),z=Math.cos(a)*Math.cos(b),y=Math.sin(b);return {i,x,y:y*Math.cos(tilt)-z*Math.sin(tilt),z:y*Math.sin(tilt)+z*Math.cos(tilt)}}).sort((a,b)=>b.z-a.z);const placed=[];for(const p of positions){const el=cards[p.i],depth=Math.max(0,p.z),size=s*(.21+.26*Math.pow(depth,4)),height=size*1.19,cx=w/2+p.x*radius,cy=h/2-p.y*radius,l=cx-size/2,t=cy-height/2;const r={l,t,r:l+size,b:t+height};const overlap=placed.some(q=>Math.max(0,Math.min(q.r,r.r)-Math.max(q.l,r.l))*Math.max(0,Math.min(q.b,r.b)-Math.max(q.t,r.t))>size*height*.13);const show=true;el.style.width=size+'px';el.style.height=height+'px';el.style.transform='translate3d('+l+'px,'+t+'px,0)';el.style.opacity=String(.18+.82*Math.pow((p.z+1)/2,2));el.style.zIndex=String(100+Math.round(p.z*90));if(show)placed.push(r)}rotor.dataset.yaw=yaw.toFixed(2)}
- function tick(now){frame=0;if(!visible||globalPaused||document.hidden)return;if(last)yaw=norm(yaw+Math.min(50,now-last)*.016);last=now;draw();frame=requestAnimationFrame(tick)}
+ function tick(now){frame=0;if(!visible||globalPaused||document.hidden)return;if(last)yaw=norm(yaw+Math.min(100,now-last)*.009);last=now;draw();frame=requestAnimationFrame(tick)}
  function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(visible&&!globalPaused&&!document.hidden)frame=requestAnimationFrame(tick)}
  pauseHandlers.push(sync);document.addEventListener('visibilitychange',sync);
- if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()},{threshold:.1}).observe(stage);else visible=true;
+ if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()},{threshold:.1}).observe(stage);else {visible=true;sync()}
  if('ResizeObserver'in window)new ResizeObserver(draw).observe(stage);else window.addEventListener('resize',draw);draw();sync();
 }
 if(get('orbit-stage')){
@@ -48,7 +48,7 @@ if(!service){const priority=['updo','afro-fringe','nails','feet','lash-finish','
 const rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),short=(a,b)=>(((b-a+180)%360+360)%360)-180;
 photoCollection=items;
 const poses=items.map((p,i)=>{const n=items.length;if(n===1)return {yaw:0,pitch:0};if(n<=5)return {yaw:i*360/n,pitch:i===0?0:(i%2?24:-24)};return {yaw:(i*137.508)%360,pitch:Math.asin(1-2*(i+.5)/n)/rad}});
-let lastFrame=0;let yaw=0,pitch=0,index=0,spin=!globalPaused,visible=false,frame=0,drag=null,transition=null,nextAt=0,suppressUntil=0;
+let lastFrame=0;let yaw=0,pitch=0,index=0,spin=!globalPaused,visible=true,frame=0,drag=null,transition=null,nextAt=0,suppressUntil=0;
 const cards=[],selectors=[];
 stage.classList.add('free-orbit');stage.setAttribute('aria-label','Rotate photos horizontally or vertically. Arrow keys rotate; Home resets.');
 const controls=play.parentElement;
@@ -64,7 +64,7 @@ function announce(){readout.textContent=items.length?(index+1)+' / '+items.lengt
 function sync(){cancelAnimationFrame(frame);frame=0;lastFrame=0;play.setAttribute('aria-pressed',String(spin));play.textContent=spin?'Pause':'Spin';if(visible&&!document.hidden&&(spin||transition))frame=requestAnimationFrame(tick)}
 function stop(){spin=false;transition=null;sync()}
 function focus(i,manual=false){if(!items.length)return;if(manual)stop();index=(i+items.length)%items.length;const t=target(index);if(reduced.matches||globalPaused||!visible||manual){yaw=t.yaw;pitch=t.pitch;transition=null;draw()}else{transition={start:performance.now(),yaw,pitch,dy:short(yaw,t.yaw),dp:t.pitch-pitch};}nextAt=performance.now()+4000;announce();sync()}
-function tick(now){frame=0;if(!visible||document.hidden)return;if(transition){const f=clamp((now-transition.start)/600,0,1),ease=f*f*(3-2*f);yaw=transition.yaw+transition.dy*ease;pitch=transition.pitch+transition.dp*ease;draw();if(f>=1)transition=null}if(spin&&!globalPaused&&!drag&&!transition){if(lastFrame)yaw=norm(yaw+Math.min(50,now-lastFrame)*.018);draw();}lastFrame=now;if(transition||spin)frame=requestAnimationFrame(tick)}
+function tick(now){frame=0;if(!visible||document.hidden)return;if(transition){const f=clamp((now-transition.start)/600,0,1),ease=f*f*(3-2*f);yaw=transition.yaw+transition.dy*ease;pitch=transition.pitch+transition.dp*ease;draw();if(f>=1)transition=null}if(spin&&!globalPaused&&!drag&&!transition){if(lastFrame)yaw=norm(yaw+Math.min(100,now-lastFrame)*.009);draw();}lastFrame=now;if(transition||(spin&&!globalPaused))frame=requestAnimationFrame(tick)}
 function tilt(delta){stop();pitch=clamp(pitch+delta,-89,89);draw();nearest()}
 function nearest(){let best=0,z=-Infinity;for(let i=0;i<poses.length;i++){const q=project(poses[i]);if(q.z>z){best=i;z=q.z}}index=best;announce()}
 for(const [i,p] of items.entries()){const card=button('',()=>{if(performance.now()>suppressUntil){focus(i,true);openPhoto(p,card)}},'panel');card.tabIndex=-1;card.setAttribute('aria-label','Open '+p.title);card.append(photoImage(p),make('span','',p.title));cards.push(card);rotor.append(card);const selector=button('',()=>{focus(i,true);openPhoto(p,selector)},'photo-card orbit-selector');selector.setAttribute('aria-label','Open '+p.title);selector.append(photoImage(p),make('span','',p.title));selectors.push(selector);list.append(selector)}
@@ -79,7 +79,7 @@ stage.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','Ar
 list.addEventListener('focusin',stop);stopOrbit=stop;
 pauseHandlers.push(value=>{spin=!value&&items.length>1;nextAt=performance.now()+3200;if(value&&transition){const t=target(index);yaw=t.yaw;pitch=t.pitch;transition=null;draw()}sync()});
 document.addEventListener('visibilitychange',sync);
-if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;nextAt=performance.now()+3200;sync()},{threshold:.2}).observe(stage);else visible=true;
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;nextAt=performance.now()+3200;sync()},{threshold:.2}).observe(stage);else {visible=true;sync()}
 if('ResizeObserver'in window)new ResizeObserver(draw).observe(stage);else window.addEventListener('resize',draw);
 const requested=items.findIndex(p=>p.id===params.get('photo'));focus(requested>=0?requested:0,requested>=0);if(requested>=0&&service&&get('service-treatment'))get('service-treatment').value=items[requested].service;
 }
