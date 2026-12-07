@@ -31,12 +31,12 @@ if(get('home-orbit')){
  const stage=get('home-orbit'),rotor=get('home-rotor'),items=["updo","afro-fringe","nails","polished-feet","lash-finish","spa-mood","knotless-detail","wig-collection","gem-nail-art","floral-toes","lash-detail","hot-stone"].map(photoById).filter(Boolean);
  const poses=items.map((p,i)=>{if(i<6)return {yaw:i*60,pitch:0};return {yaw:((i-6)%3)*120+(i<9?30:90),pitch:i<9?48:-48}});
  const cards=items.map(p=>{const card=make('div','home-photo'),im=make('img');im.alt='';im.decoding='async';im.referrerPolicy='no-referrer';attachPhotoFallback(im,p);im.src=p.src;card.append(im);rotor.append(card);return card});
- const rad=Math.PI/180;let yaw=0,last=0,frame=0,visible=true;
+ const rad=Math.PI/180;let yaw=0,last=0,frame=0;
  function draw(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const s=Math.min(w,h),radius=s*.32,tilt=(12*Math.sin(yaw*rad))*rad,angle=yaw*rad;const positions=poses.map((p,i)=>{const a=p.yaw*rad+angle,b=p.pitch*rad,x=Math.sin(a)*Math.cos(b),z=Math.cos(a)*Math.cos(b),y=Math.sin(b);return {i,x,y:y*Math.cos(tilt)-z*Math.sin(tilt),z:y*Math.sin(tilt)+z*Math.cos(tilt)}}).sort((a,b)=>b.z-a.z);const placed=[];for(const p of positions){const el=cards[p.i],depth=Math.max(0,p.z),size=s*(.21+.26*Math.pow(depth,4)),height=size*1.19,cx=w/2+p.x*radius,cy=h/2-p.y*radius,l=cx-size/2,t=cy-height/2;const r={l,t,r:l+size,b:t+height};const overlap=placed.some(q=>Math.max(0,Math.min(q.r,r.r)-Math.max(q.l,r.l))*Math.max(0,Math.min(q.b,r.b)-Math.max(q.t,r.t))>size*height*.13);const show=true;el.style.width=size+'px';el.style.height=height+'px';el.style.transform='translate3d('+l+'px,'+t+'px,0)';el.style.opacity=String(.18+.82*Math.pow((p.z+1)/2,2));el.style.zIndex=String(100+Math.round(p.z*90));if(show)placed.push(r)}rotor.dataset.yaw=yaw.toFixed(2)}
- function tick(now){frame=0;if(!visible||globalPaused||document.hidden)return;if(last)yaw=norm(yaw+Math.min(100,now-last)*.009);last=now;draw();frame=requestAnimationFrame(tick)}
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(visible&&!globalPaused&&!document.hidden)frame=requestAnimationFrame(tick)}
+ function tick(now){frame=0;if(globalPaused||document.hidden)return;if(last)yaw=norm(yaw+Math.min(100,now-last)*.009);last=now;draw();frame=requestAnimationFrame(tick)}
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!globalPaused&&!document.hidden)frame=requestAnimationFrame(tick)}
  pauseHandlers.push(sync);document.addEventListener('visibilitychange',sync);
- if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync()},{threshold:.1}).observe(stage);else {visible=true;sync()}
+ window.addEventListener('pageshow',sync);
  if('ResizeObserver'in window)new ResizeObserver(draw).observe(stage);else window.addEventListener('resize',draw);draw();sync();
 }
 if(get('orbit-stage')){
