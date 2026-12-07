@@ -1,7 +1,7 @@
 name: Prepare same-origin studio assets
 on:
   push:
-    branches: [v19-virtual-mirror]
+    branches: [v23-customer-lookbook]
     paths:
       - hair-renderer.mjs
       - scripts/prepare-studio.sh
@@ -9,11 +9,11 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vendor-studio-v19-virtual-mirror
+  group: vendor-studio-v23-customer-lookbook
   cancel-in-progress: true
 jobs:
   package:
-    if: github.repository == 'jofforka/April-Fresh-Touch' && github.ref == 'refs/heads/v19-virtual-mirror'
+    if: github.repository == 'jofforka/April-Fresh-Touch' && github.ref == 'refs/heads/v23-customer-lookbook'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -32,4 +32,4 @@ jobs:
           git add assets/studio
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Package verified same-origin 3D studio assets"
-          git push origin HEAD:refs/heads/v19-virtual-mirror
+          git push origin HEAD:refs/heads/v23-customer-lookbook
