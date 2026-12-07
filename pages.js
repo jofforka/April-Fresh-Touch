@@ -3,6 +3,9 @@
 const get=id=>document.getElementById(id), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const {services,photos}=window.AprilCatalog;
 const params=new URLSearchParams(location.search);
+// Open the design disclosure before the existing renderer hands off a look.
+document.addEventListener('click',e=>{if(e.target.closest('#hair-use, a[href="#design-options"]')){const panel=get('design-options');if(panel)panel.open=true;}},true);
+if(['#design-options','#design-studio'].includes(location.hash)&&get('design-options'))get('design-options').open=true;
 const norm=n=>((n%360)+360)%360;
 const filtered=key=>photos.filter(p=>key==='salon'?p.kind==='salon':p.kind!=='salon'&&(key==='all'||p.category===key));
 const photoById=id=>photos.find(p=>p.id===id);
